@@ -1,8 +1,8 @@
 import json
 import os
+import urllib.parse
 import streamlit as st
 import yfinance as yf
-import urllib.parse
 
 st.set_page_config(page_title="Assistant Bourse", page_icon="📈")
 FICHIER = "mon_portefeuille.json"
@@ -101,6 +101,16 @@ POS = [
     "outperform",
 ]
 
+def lien_warrant(nom_action):
+    requete = urllib.parse.quote(
+        f"warrant call {nom_action} bnp paribas belgique"
+    )
+    return f"https://google.com{requete}"
+
+def lien_euronext(code_isin):
+    requete = urllib.parse.quote(f"{code_isin} euronext warrant")
+    return f"https://google.com{requete}"
+
 def actu(obj):
     try:
         news = obj.news
@@ -145,7 +155,9 @@ with tab1:
     if st.button(
         "🔍 Lancer la chasse", type="primary", use_container_width=True
     ):
-        achats, hausses, chutes = [], [], []
+        achats = []
+        hausses = []
+        chutes = []
         bar = st.progress(0)
         items = list(MARCHES[choix].items())
         for i, (tk_sym, nom) in enumerate(items):
@@ -198,9 +210,8 @@ with tab1:
                 else:
                     st.info(st_a)
                 st.link_button(
-                    f"Warrants {nom} (BNP)",
-                   f"https://google.com+{nom.replace(' ', '+').replace(chr(39), '')}+bnp+paribas+belgique",
-,
+                    f"Chercher Warrants {nom}",
+                    lien_warrant(nom),
                     use_container_width=True,
                 )
 
@@ -211,9 +222,9 @@ with tab1:
                 if ti_a:
                     st.caption(ti_a)
                 st.link_button(
-                    f"Warrants {nom}",
-                    f"https://google.com{isin}+euronext+warrant",
-
+                    f"Chercher Warrants {nom}",
+                    lien_warrant(nom),
+                    use_container_width=True,
                 )
 
         if chutes:
@@ -292,8 +303,8 @@ with tab2:
                         st.success("✅ **CONSERVER**")
                     if isin != "Non renseigné":
                         st.link_button(
-                            "Cours Warrant (Euronext)",
-                            f"https://euronext.com{isin}-XMLI",
+                            "Voir cours Warrant (Euronext)",
+                            lien_euronext(isin),
                             use_container_width=True,
                         )
                     if st.button(
@@ -301,8 +312,3 @@ with tab2:
                         key=f"d_{idx}",
                         use_container_width=True,
                     ):
-                        ptf.pop(idx)
-                        sauver(ptf)
-                        st.rerun()
-            except Exception as e:
-                st.error(f"Erreur : {e}")
