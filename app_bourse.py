@@ -207,7 +207,12 @@ with tab1:
 
                 st_actu, tp_actu, ti_actu = analyser_actu(nom)
 
-                if mm20_h <= mm50_h and mm20_a > mm50_a:
+                # 1. Croisement récent (aujourd'hui ou dans les 3 derniers jours)
+                croisement_recent = (
+                    mm20.iloc[-2] <= mm50.iloc[-2] and mm20_a > mm50_a
+                ) or (mm20.iloc[-4] <= mm50.iloc[-4] and mm20_a > mm50_a)
+
+                if croisement_recent:
                     force_achat = ((mm20_a - mm50_a) / mm50_a * 100) + var_5j
                     achats.append(
                         (tk, nom, prix, st_actu, tp_actu, ti_actu, force_achat)
@@ -217,8 +222,10 @@ with tab1:
                     hausses.append(
                         (tk, nom, prix, ecart, st_actu, tp_actu, ti_actu)
                     )
-                elif var_5j <= -5.0 and tp_actu == "negatif":
-                    chutes.append((tk, nom, prix, var_5j, ti_actu))
+
+                # 2. Chutes (-3% sur 5j) OU alerte actu négative détectée
+                if var_5j <= -3.0 or tp_actu == "negatif":
+                    chutes.append((tk, nom, prix, var_5j, st_actu, ti_actu))
             except Exception:
                 continue
 
@@ -235,7 +242,7 @@ with tab1:
 
         st.subheader("🎯 Prêtes à acheter (Meilleurs choix en premier)")
         if not achats:
-            st.write("Aucun croisement aujourd'hui.")
+            st.info("Aucun croisement haussier sur les 3 derniers jours.")
         for idx_a, (tk_sym, nom, p, st_a, tp_a, ti_a, f_a) in enumerate(
             achats, 1
         ):
@@ -261,13 +268,14 @@ with tab1:
                 )
 
         st.subheader("📈 En tendance haussière (Par force)")
+        if not hausses:
+            st.info("Aucune action en tendance haussière actuellement.")
         for idx_h, (tk_sym, nom, p, ec, st_a, tp_a, ti_a) in enumerate(
             hausses, 1
         ):
             with st.expander(
-                f"#{idx_h} — {nom} ({tk_sym}) | {p:.2f} (+{ec:.1f}%)"
+                f"#{idx_h} — {nom} ({tk_sym}) | {p:.2f} (+{ec:.1f}%) — {st_a}"
             ):
-                st.write(st_a)
                 if ti_a:
                     st.caption(ti_a)
                 st.link_button(
@@ -276,12 +284,14 @@ with tab1:
                     use_container_width=True,
                 )
 
-        if chutes:
-            st.subheader("⛈️ Chutes récentes liées à l'actualité (Par ampleur)")
-            for idx_c, (tk_sym, nom, p, v5, ti_a) in enumerate(chutes, 1):
-                st.warning(
-                    f"**#{idx_c} — {nom} ({tk_sym})** : {v5:.1f}% (5j) — {ti_a}"
-                )
+        st.subheader("⛈️ Chutes & Alertes Actualité")
+        if not chutes:
+            st.success("Aucune chute marquée ni alerte actu négative.")
+        for idx_c, (tk_sym, nom, p, v5, st_a, ti_a) in enumerate(chutes, 1):
+            st.warning(
+                f"**#{idx_c} — {nom} ({tk_sym})** : `{v5:+.1f}%` (5j) | {st_a} — {ti_a}"
+            )
+
 
 # ==================== ONGLET 2 : PORTEFEUILLE ====================
 with tab2:
