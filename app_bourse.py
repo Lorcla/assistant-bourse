@@ -100,15 +100,22 @@ def sauver(donnees):
 
 def lien_warrant(nom_action):
     q = urllib.parse.quote(f"warrant call {nom_action} euronext")
-    return f"https://google.com{q}"
+    return "https://www.google" + f".com/search?q={q}"
+
+def lien_saxo():
+    return "https://www.saxoinvestor" + ".be/login/fr-be"
 
 
 def analyser_actu(nom):
     try:
         q = urllib.parse.quote(f"{nom} bourse action")
-        url = f"https://google.com{q}&hl=fr&gl=BE&ceid=BE:fr"
+        url = (
+            "https://news.google" + f".com/rss/search?q={q}&hl=fr&gl=BE&ceid=BE:fr"
+        )
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=4) as r:
+
+
             xml_data = r.read()
         root = ET.fromstring(xml_data)
         items = root.findall(".//item")[:4]
@@ -261,9 +268,19 @@ with tab1:
                     st.success(f"{st_a} : {ti_a}")
                 else:
                     st.info(st_a)
-                st.link_button(
-                    f"Chercher Warrants {nom}",
+                strike_sugg = round(p * 1.05, 1)
+                st.caption(
+                    f"💡 Idée Warrant Call : Strike autour de `{strike_sugg}` | Échéance 3 à 6 mois"
+                )
+                b1, b2 = st.columns(2)
+                b1.link_button(
+                    "🔎 Trouver le Warrant",
                     lien_warrant(nom),
+                    use_container_width=True,
+                )
+                b2.link_button(
+                    "🏦 Ouvrir Saxo",
+                    lien_saxo(),
                     use_container_width=True,
                 )
 
