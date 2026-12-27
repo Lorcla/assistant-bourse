@@ -319,3 +319,13 @@ with tab2:
                         st.error(f"🚨 **VENDRE :** {' + '.join(alertes)}")
                     else:
                         st.success("✅ **CONSERVER**")
+                    if isin != "Non renseigné":
+                        st.link_button("Voir cours Warrant (Euronext)", lien_euronext(isin), use_container_width=True)
+                        st.code(isin, language=None)
+                        st.link_button("Vendre sur SaxoInvestor", "https://saxoinvestor.be", use_container_width=True)
+                    if st.button(f"🗑️ Supprimer {tk_sym}", key=f"d_{idx}", use_container_width=True):
+                        ptf.pop(idx)
+                        sauver(ptf)
+                        st.rerun()
+            except Exception as e:
+                st.error(f"Erreur : {e}")
