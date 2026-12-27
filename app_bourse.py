@@ -180,7 +180,7 @@ def analyser_actu(nom):
     except Exception:
         return "☁️ Actu indisponible", "neutre", ""
 
-
+st.markdown('<div id="haut"></div>', unsafe_allow_html=True)
 st.title("📈 Mon Radar Bourse & Warrants")
 
 tab1, tab2 = st.tabs(["🔍 Scanner le marché", "💼 Mes Warrants"])
@@ -309,6 +309,10 @@ with tab1:
                 f"**#{idx_c} — {nom} ({tk_sym})** : `{v5:+.1f}%` (5j) | {st_a} — {ti_a}"
             )
 
+        st.markdown(
+            '<a href="#haut" target="_self" style="display:block; text-align:center; padding:10px; background-color:#f0f2f6; color:#31333F; border-radius:8px; text-decoration:none; font-weight:bold; margin-top:15px;">⬆️ Retour en haut</a>',
+            unsafe_allow_html=True,
+        )
 
 # ==================== ONGLET 2 : PORTEFEUILLE ====================
 with tab2:
