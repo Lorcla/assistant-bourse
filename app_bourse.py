@@ -2,6 +2,7 @@ import json
 import os
 import streamlit as st
 import yfinance as yf
+import urllib.parse
 
 st.set_page_config(page_title="Assistant Bourse", page_icon="📈")
 FICHIER = "mon_portefeuille.json"
@@ -198,7 +199,8 @@ with tab1:
                     st.info(st_a)
                 st.link_button(
                     f"Warrants {nom} (BNP)",
-                    f"https://bnpparibasmarkets.com{nom}",
+                   f"https://google.com+{nom.replace(' ', '+').replace(chr(39), '')}+bnp+paribas+belgique",
+,
                     use_container_width=True,
                 )
 
@@ -210,7 +212,8 @@ with tab1:
                     st.caption(ti_a)
                 st.link_button(
                     f"Warrants {nom}",
-                    f"https://bnpparibasmarkets.com{nom}",
+                    f"https://google.com{isin}+euronext+warrant",
+
                 )
 
         if chutes:
