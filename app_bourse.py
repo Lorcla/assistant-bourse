@@ -312,3 +312,8 @@ with tab2:
                         key=f"d_{idx}",
                         use_container_width=True,
                     ):
+ptf.pop(idx)
+                        sauver(ptf)
+                        st.rerun()
+            except Exception as e:
+                st.error(f"Erreur : {e}")
