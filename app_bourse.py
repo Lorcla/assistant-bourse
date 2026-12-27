@@ -307,13 +307,10 @@ with tab2:
                             lien_euronext(isin),
                             use_container_width=True,
                         )
-                    if st.button(
-                        f"🗑️ Supprimer {tk_sym}",
-                        key=f"d_{idx}",
-                        use_container_width=True,
-                    ):
-ptf.pop(idx)
-                        sauver(ptf)
-                        st.rerun()
+                    if st.button(f"🗑️ Supprimer {tk_sym}", key=f"d_{idx}", use_container_width=True):
+                            ptf.pop(idx)
+                            sauver(ptf)
+                            st.rerun()
             except Exception as e:
                 st.error(f"Erreur : {e}")
+
