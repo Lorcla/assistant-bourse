@@ -101,11 +101,13 @@ POS = [
     "outperform",
 ]
 
+
 def lien_warrant(nom_action):
     requete = urllib.parse.quote(
         f"warrant call {nom_action} bnp paribas belgique"
     )
     return "https://google.com" + "/search?q=" + requete
+
 
 def lien_euronext(code_isin):
     requete = urllib.parse.quote(f"{code_isin} euronext warrant")
@@ -135,6 +137,7 @@ def actu(obj):
     except Exception:
         return "⚪ Actu indisponible", "neutre", ""
 
+
 def charger():
     if os.path.exists(FICHIER):
         try:
@@ -144,9 +147,11 @@ def charger():
             return []
     return []
 
+
 def sauver(data):
     with open(FICHIER, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=4)
+
 
 st.title("📈 Assistant Bourse")
 tab1, tab2 = st.tabs(["🎯 Chasseur d'Actions", "📊 Mon Portefeuille"])
@@ -215,6 +220,12 @@ with tab1:
                     lien_warrant(nom),
                     use_container_width=True,
                 )
+                st.code(nom, language=None)
+                st.link_button(
+                    "Ouvrir SaxoInvestor",
+                    "https://saxoinvestor.be",
+                    use_container_width=True,
+                )
 
         st.subheader("📈 En tendance haussière")
         for tk_sym, nom, p, ec, st_a, tp_a, ti_a in hausses:
@@ -225,6 +236,12 @@ with tab1:
                 st.link_button(
                     f"Chercher Warrants {nom}",
                     lien_warrant(nom),
+                    use_container_width=True,
+                )
+                st.code(nom, language=None)
+                st.link_button(
+                    "Ouvrir SaxoInvestor",
+                    "https://saxoinvestor.be",
                     use_container_width=True,
                 )
 
@@ -302,16 +319,3 @@ with tab2:
                         st.error(f"🚨 **VENDRE :** {' + '.join(alertes)}")
                     else:
                         st.success("✅ **CONSERVER**")
-                    if isin != "Non renseigné":
-                        st.link_button(
-                            "Voir cours Warrant (Euronext)",
-                            lien_euronext(isin),
-                            use_container_width=True,
-                        )
-                    if st.button(f"🗑️ Supprimer {tk_sym}", key=f"d_{idx}", use_container_width=True):
-                            ptf.pop(idx)
-                            sauver(ptf)
-                            st.rerun()
-            except Exception as e:
-                st.error(f"Erreur : {e}")
-
