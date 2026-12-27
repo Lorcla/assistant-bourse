@@ -5,6 +5,19 @@ import streamlit as st
 import yfinance as yf
 
 st.set_page_config(page_title="Assistant Bourse", page_icon="📈")
+if "connecte" not in st.session_state:
+    st.session_state.connecte = False
+
+if not st.session_state.connecte:
+    st.title("🔒 Accès Privé")
+    mdp = st.text_input("Entrez votre mot de passe :", type="password")
+    if st.button("Déverrouiller", type="primary", use_container_width=True):
+        if mdp == st.secrets.get("MOT_DE_PASSE", "1234"):
+            st.session_state.connecte = True
+            st.rerun()
+        else:
+            st.error("Mot de passe incorrect")
+    st.stop()
 FICHIER = "mon_portefeuille.json"
 STOP_LOSS = -5.0
 GAIN_CIBLE = 15.0
