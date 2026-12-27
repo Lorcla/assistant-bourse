@@ -105,7 +105,7 @@ def lien_warrant(nom_action):
     requete = urllib.parse.quote(
         f"warrant call {nom_action} bnp paribas belgique"
     )
-     return "https://google.com" + "/search?q=" + requete
+    return "https://google.com" + "/search?q=" + requete
 
 def lien_euronext(code_isin):
     requete = urllib.parse.quote(f"{code_isin} euronext warrant")
