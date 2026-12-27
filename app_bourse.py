@@ -101,18 +101,15 @@ POS = [
     "outperform",
 ]
 
-
 def lien_warrant(nom_action):
     requete = urllib.parse.quote(
         f"warrant call {nom_action} bnp paribas belgique"
     )
     return "https://google.com" + "/search?q=" + requete
 
-
 def lien_euronext(code_isin):
     requete = urllib.parse.quote(f"{code_isin} euronext warrant")
     return "https://google.com" + "/search?q=" + requete
-
 
 def actu(obj):
     try:
@@ -137,7 +134,6 @@ def actu(obj):
     except Exception:
         return "⚪ Actu indisponible", "neutre", ""
 
-
 def charger():
     if os.path.exists(FICHIER):
         try:
@@ -147,66 +143,86 @@ def charger():
             return []
     return []
 
-
 def sauver(data):
     with open(FICHIER, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=4)
 
+if "resultats_chasse" not in st.session_state:
+    st.session_state.resultats_chasse = None
 
 st.title("📈 Assistant Bourse")
 tab1, tab2 = st.tabs(["🎯 Chasseur d'Actions", "📊 Mon Portefeuille"])
 
 with tab1:
-    choix = st.selectbox("Marché :", list(MARCHES.keys()))
-    if st.button(
-        "🔍 Lancer la chasse", type="primary", use_container_width=True
-    ):
-        achats = []
-        hausses = []
-        chutes = []
-        bar = st.progress(0)
-        items = list(MARCHES[choix].items())
-        for i, (tk_sym, nom) in enumerate(items):
-            bar.progress((i + 1) / len(items))
-            try:
-                obj = yf.Ticker(tk_sym)
-                df = obj.history(period="6mo", interval="1d")
-                if len(df) < 51:
+    if st.session_state.resultats_chasse is None:
+        choix = st.selectbox("Marché :", list(MARCHES.keys()))
+        if st.button(
+            "🔍 Lancer la chasse", type="primary", use_container_width=True
+        ):
+            achats = []
+            hausses = []
+            chutes = []
+            bar = st.progress(0)
+            items = list(MARCHES[choix].items())
+            for i, (tk_sym, nom) in enumerate(items):
+                bar.progress((i + 1) / len(items))
+                try:
+                    obj = yf.Ticker(tk_sym)
+                    df = obj.history(period="6mo", interval="1d")
+                    if len(df) < 51:
+                        continue
+                    df["M20"] = df["Close"].rolling(20).mean()
+                    df["M50"] = df["Close"].rolling(50).mean()
+                    p, m20, m50 = (
+                        df.iloc[-1]["Close"],
+                        df.iloc[-1]["M20"],
+                        df.iloc[-1]["M50"],
+                    )
+                    m20h, m50h = df.iloc[-2]["M20"], df.iloc[-2]["M50"]
+                    if m20h <= m50h and m20 > m50:
+                        achats.append((tk_sym, nom, p, *actu(obj)))
+                    elif m20 > m50:
+                        hausses.append((
+                            tk_sym,
+                            nom,
+                            p,
+                            ((m20 - m50) / m50) * 100,
+                            *actu(obj),
+                        ))
+                    else:
+                        v5 = (
+                            (p - df.iloc[-5]["Close"]) / df.iloc[-5]["Close"]
+                        ) * 100
+                        if v5 <= -5.0:
+                            st_a, tp_a, ti_a = actu(obj)
+                            if tp_a == "negatif":
+                                chutes.append((tk_sym, nom, p, v5, ti_a))
+                except Exception:
                     continue
-                df["M20"] = df["Close"].rolling(20).mean()
-                df["M50"] = df["Close"].rolling(50).mean()
-                p, m20, m50 = (
-                    df.iloc[-1]["Close"],
-                    df.iloc[-1]["M20"],
-                    df.iloc[-1]["M50"],
-                )
-                m20h, m50h = df.iloc[-2]["M20"], df.iloc[-2]["M50"]
-                if m20h <= m50h and m20 > m50:
-                    achats.append((tk_sym, nom, p, *actu(obj)))
-                elif m20 > m50:
-                    hausses.append((
-                        tk_sym,
-                        nom,
-                        p,
-                        ((m20 - m50) / m50) * 100,
-                        *actu(obj),
-                    ))
-                else:
-                    v5 = (
-                        (p - df.iloc[-5]["Close"]) / df.iloc[-5]["Close"]
-                    ) * 100
-                    if v5 <= -5.0:
-                        st_a, tp_a, ti_a = actu(obj)
-                        if tp_a == "negatif":
-                            chutes.append((tk_sym, nom, p, v5, ti_a))
-            except Exception:
-                continue
-        bar.empty()
+            bar.empty()
+            st.session_state.resultats_chasse = {
+                "marche": choix,
+                "achats": achats,
+                "hausses": hausses,
+                "chutes": chutes,
+            }
+            st.rerun()
+    else:
+        res = st.session_state.resultats_chasse
+        if st.button(
+            "⬅️ Retour au choix du marché",
+            key="retour_haut",
+            use_container_width=True,
+        ):
+            st.session_state.resultats_chasse = None
+            st.rerun()
+
+        st.caption(f"Résultats pour : **{res['marche']}**")
 
         st.subheader("🎯 Prêtes à acheter")
-        if not achats:
+        if not res["achats"]:
             st.write("Aucun croisement aujourd'hui.")
-        for tk_sym, nom, p, st_a, tp_a, ti_a in achats:
+        for tk_sym, nom, p, st_a, tp_a, ti_a in res["achats"]:
             with st.container(border=True):
                 st.markdown(f"**★ {nom} ({tk_sym})** — Prix : `{p:.2f}`")
                 if tp_a == "negatif":
@@ -228,7 +244,7 @@ with tab1:
                 )
 
         st.subheader("📈 En tendance haussière")
-        for tk_sym, nom, p, ec, st_a, tp_a, ti_a in hausses:
+        for tk_sym, nom, p, ec, st_a, tp_a, ti_a in res["hausses"]:
             with st.expander(f"{nom} ({tk_sym}) | {p:.2f} (+{ec:.1f}%)"):
                 st.write(st_a)
                 if ti_a:
@@ -245,10 +261,18 @@ with tab1:
                     use_container_width=True,
                 )
 
-        if chutes:
+        if res["chutes"]:
             st.subheader("⛈️ Chutes récentes liées à l'actualité")
-            for tk_sym, nom, p, v5, ti_a in chutes:
+            for tk_sym, nom, p, v5, ti_a in res["chutes"]:
                 st.warning(f"**{nom} ({tk_sym})** : {v5:.1f}% (5j) — {ti_a}")
+
+        if st.button(
+            "⬅️ Retour au choix du marché",
+            key="retour_bas",
+            use_container_width=True,
+        ):
+            st.session_state.resultats_chasse = None
+            st.rerun()
 
 with tab2:
     st.caption("Stratégie : 1 ligne (250-300 €) | Stop-Loss : -5% | Cible : +15%")
@@ -292,12 +316,11 @@ with tab2:
                 df = yf.Ticker(tk_sym).history(period="6mo", interval="1d")
                 df["M20"] = df["Close"].rolling(20).mean()
                 df["M50"] = df["Close"].rolling(50).mean()
-                p, m20, m50 = (
-                    df.iloc[-1]["Close"],
-                    df.iloc[-1]["M20"],
-                    df.iloc[-1]["M50"],
-                )
-                m20h, m50h = df.iloc[-2]["M20"], df.iloc[-2]["M50"]
+                p = df.iloc[-1]["Close"]
+                m20 = df.iloc[-1]["M20"]
+                m50 = df.iloc[-1]["M50"]
+                m20h = df.iloc[-2]["M20"]
+                m50h = df.iloc[-2]["M50"]
                 perf = ((p - pa) / pa) * 100
                 p_stop = pa * (1 + STOP_LOSS / 100)
                 alertes = []
