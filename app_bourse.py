@@ -7,7 +7,7 @@ import streamlit as st
 import yfinance as yf
 
 st.set_page_config(
-    page_title="Mon Radar Bourse & Warrants", page_icon="📈", layout="centered"
+    page_title="Mon Radar Bourse & Warrants", page_icon="💶", layout="centered"
 )
 def verifier_mdp():
     if st.session_state.get("auth_ok"):
