@@ -7,8 +7,13 @@ import streamlit as st
 import yfinance as yf
 
 st.set_page_config(
-    page_title="Mon Radar Bourse & Warrants", page_icon="💶", layout="centered"
+    page_title="Mon Radar Bourse & Warrants", page_icon="logo.png", layout="centered"
 )
+st.markdown(
+    '<link rel="apple-touch-icon" href="https://raw.githubusercontent' + '.com/Lorcla/assistant-bourse/principal/logo.png"><link rel="icon" href="https://raw.githubusercontent' + '.com/Lorcla/assistant-bourse/principal/logo.png">',
+    unsafe_allow_html=True,
+)
+
 def verifier_mdp():
     if st.session_state.get("auth_ok"):
         return True
