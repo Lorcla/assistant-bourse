@@ -9,7 +9,26 @@ import yfinance as yf
 st.set_page_config(
     page_title="Mon Radar Bourse & Warrants", page_icon="📈", layout="centered"
 )
+def verifier_mdp():
+    if st.session_state.get("auth_ok"):
+        return True
+    if "APP_PASSWORD" not in st.secrets:
+        st.error("⚠️ Mot de passe non configuré dans les Secrets Streamlit.")
+        return False
+    st.title("🔒 Accès privé")
+    saisi = st.text_input("Mot de passe", type="password")
+    if st.button("Déverrouiller", type="primary", use_container_width=True):
+        if saisi == st.secrets["APP_PASSWORD"]:
+            st.session_state["auth_ok"] = True
+            st.rerun()
+        else:
+            st.error("Mot de passe incorrect.")
+    return False
 
+
+if not verifier_mdp():
+    st.stop()
+    
 FICHIER_PORTEFEUILLE = "portefeuille_warrants.json"
 
 LISTES_ACTIONS = {
