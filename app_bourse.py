@@ -109,6 +109,9 @@ def lien_warrant(nom_action):
 
 def lien_saxo():
     return "https://www.saxoinvestor" + ".be/login/fr-be"
+def lien_msn(nom_action):
+    q = urllib.parse.quote(f"{nom_action} cours action msn finance")
+    return "https://www.google" + f".com/search?q={q}&btnI=I"
 
 def info_hors_bourse(tk_obj, prix_cloture):
     try:
@@ -283,6 +286,9 @@ with tab1:
                 )
                 if txt_hb:
                     st.markdown(txt_hb)
+                if "." not in tk_sym:
+                    st.markdown(f"[📊 Vérifier le cours de nuit sur MSN]({lien_msn(nom)})")
+    
                 if tp_a == "negatif":
                     st.error(f"{st_a} : {ti_a}")
                 elif tp_a == "positif":
