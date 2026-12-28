@@ -327,7 +327,7 @@ with tab1:
             ):
                 if ti_a:
                     st.caption(ti_a)
-                    if txt_hb:
+                if txt_hb:
                     st.markdown(txt_hb)
                 if "." not in tk_sym:
                     st.markdown(f"[📊 Vérifier le cours de nuit sur MSN]({lien_msn(nom)})")
