@@ -110,6 +110,22 @@ def lien_warrant(nom_action):
 def lien_saxo():
     return "https://www.saxoinvestor" + ".be/login/fr-be"
 
+def info_hors_bourse(tk_obj, prix_cloture):
+    try:
+        inf = tk_obj.info
+        etat = inf.get("marketState", "")
+        if etat == "PRE" and inf.get("preMarketPrice"):
+            p_hb = float(inf["preMarketPrice"])
+            v_hb = (p_hb - prix_cloture) / prix_cloture * 100
+            return f"🌅 Pre-Market : `{p_hb:.2f}` (`{v_hb:+.2f}%`)"
+        elif etat in ("POST", "POSTPOST", "CLOSED") and inf.get("postMarketPrice"):
+            p_hb = float(inf["postMarketPrice"])
+            v_hb = (p_hb - prix_cloture) / prix_cloture * 100
+            return f"🌙 Hors-Bourse : `{p_hb:.2f}` (`{v_hb:+.2f}%`)"
+    except Exception:
+        pass
+    return ""
+
 
 def analyser_actu(nom):
     try:
