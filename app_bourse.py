@@ -308,7 +308,7 @@ with tab1:
 
         if not hausses:
             st.info("Aucune action en tendance haussière actuellement.")
-        for idx_h, (tk_sym, nom, p, ec, st_a, tp_a, ti_a) in enumerate(
+        for idx_h, (tk_sym, nom, p, ec, st_a, tp_a, ti_a, txt_hb) in enumerate(
             hausses, 1
         ):
             with st.expander(
