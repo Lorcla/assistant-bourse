@@ -221,7 +221,8 @@ with tab1:
         for i, (tk, nom) in enumerate(actions.items()):
             barre.progress((i + 1) / len(actions))
             try:
-                hist = yf.Ticker(tk).history(period="4mo")
+                t_obj = yf.Ticker(tk)
+                hist = t_obj.history(period="4mo")
                 if len(hist) < 55:
                     continue
                 close = hist["Close"]
@@ -231,11 +232,9 @@ with tab1:
                 mm50 = close.rolling(50).mean()
 
                 mm20_a, mm50_a = float(mm20.iloc[-1]), float(mm50.iloc[-1])
-                mm20_h, mm50_h = float(mm20.iloc[-2]), float(mm50.iloc[-2])
-
                 st_actu, tp_actu, ti_actu = analyser_actu(nom)
+                txt_hb = info_hors_bourse(t_obj, prix)
 
-                # 1. Croisement récent (aujourd'hui ou dans les 3 derniers jours)
                 croisement_recent = (
                     mm20.iloc[-2] <= mm50.iloc[-2] and mm20_a > mm50_a
                 ) or (mm20.iloc[-4] <= mm50.iloc[-4] and mm20_a > mm50_a)
@@ -243,15 +242,14 @@ with tab1:
                 if croisement_recent:
                     force_achat = ((mm20_a - mm50_a) / mm50_a * 100) + var_5j
                     achats.append(
-                        (tk, nom, prix, st_actu, tp_actu, ti_actu, force_achat)
+                        (tk, nom, prix, st_actu, tp_actu, ti_actu, force_achat, txt_hb)
                     )
                 elif mm20_a > mm50_a:
                     ecart = (mm20_a - mm50_a) / mm50_a * 100
                     hausses.append(
-                        (tk, nom, prix, ecart, st_actu, tp_actu, ti_actu)
+                        (tk, nom, prix, ecart, st_actu, tp_actu, ti_actu, txt_hb)
                     )
 
-                # 2. Chutes (-3% sur 5j) OU alerte actu négative détectée
                 if var_5j <= -3.0 or tp_actu == "negatif":
                     chutes.append((tk, nom, prix, var_5j, st_actu, ti_actu))
             except Exception:
@@ -271,7 +269,7 @@ with tab1:
         st.subheader("🎯 Prêtes à acheter (Meilleurs choix en premier)")
         if not achats:
             st.info("Aucun croisement haussier sur les 3 derniers jours.")
-        for idx_a, (tk_sym, nom, p, st_a, tp_a, ti_a, f_a) in enumerate(
+        for idx_a, (tk_sym, nom, p, st_a, tp_a, ti_a, f_a, txt_hb) in enumerate(
             achats, 1
         ):
             with st.container(border=True):
@@ -281,8 +279,10 @@ with tab1:
                     else ""
                 )
                 st.markdown(
-                    f"**#{idx_a} — {badge}{nom} ({tk_sym})** — Prix : `{p:.2f}` (Élan : `+{f_a:.1f}%`)"
+                    f"**#{idx_a} — {badge}{nom} ({tk_sym})** — Clôture : `{p:.2f}` (Élan : `+{f_a:.1f}%`)"
                 )
+                if txt_hb:
+                    st.markdown(txt_hb)
                 if tp_a == "negatif":
                     st.error(f"{st_a} : {ti_a}")
                 elif tp_a == "positif":
@@ -305,7 +305,7 @@ with tab1:
                     use_container_width=True,
                 )
 
-        st.subheader("📈 En tendance haussière (Par force)")
+
         if not hausses:
             st.info("Aucune action en tendance haussière actuellement.")
         for idx_h, (tk_sym, nom, p, ec, st_a, tp_a, ti_a) in enumerate(
