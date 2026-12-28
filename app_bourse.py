@@ -242,11 +242,16 @@ with tab1:
                     mm20.iloc[-2] <= mm50.iloc[-2] and mm20_a > mm50_a
                 ) or (mm20.iloc[-4] <= mm50.iloc[-4] and mm20_a > mm50_a)
 
-                if croisement_recent:
+                if croisement_recent and tp_actu != "negatif":
                     force_achat = ((mm20_a - mm50_a) / mm50_a * 100) + var_5j
                     achats.append(
                         (tk, nom, prix, st_actu, tp_actu, ti_actu, force_achat, txt_hb)
                     )
+                elif croisement_recent and tp_actu == "negatif":
+                    chutes.append(
+                        (tk, nom, prix, var_5j, "🚫 Achat bloqué (Actu négative)", ti_actu)
+                    )
+
                 elif mm20_a > mm50_a:
                     ecart = (mm20_a - mm50_a) / mm50_a * 100
                     hausses.append(
